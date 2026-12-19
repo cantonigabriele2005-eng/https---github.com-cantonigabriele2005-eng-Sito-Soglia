@@ -1,0 +1,444 @@
+/* ---------- Variabili (dal file Figma) ---------- */
+:root {
+  --grey: #d9d9d9;
+  --dark: #1e1e1e;
+  --ink: #000;
+  --ink-soft: #333;
+  --paper: #fff;
+
+  --sidebar-width: 414px;
+  --font: "Switzer", "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden; /* nessuno scorrimento */
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 400;
+}
+
+/* ---------- Area modifica effetti ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 47px 58px 24px 52px;
+  overflow-y: auto;
+  background: var(--grey);
+}
+
+h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 29px;
+}
+
+.value {
+  font-size: 20px;
+  font-weight: 200;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+}
+
+/* Effetto soglia */
+.slider {
+  position: relative;
+  flex: none;
+  width: 304px;
+  height: 75px;
+  margin-top: 15px;
+  border: 2px solid var(--ink);
+  border-radius: 47px;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 44px;
+  width: 212px;
+  height: 2px;
+  background: var(--ink);
+  transform: translateY(-1px);
+}
+
+.slider:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.slider input[type="range"] {
+  position: absolute;
+  top: 50%;
+  left: 23px;
+  width: 250px;
+  height: 38px;
+  margin: 0;
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: grab;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+
+.slider input[type="range"]:active {
+  cursor: grabbing;
+}
+
+.slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 38px;
+  background: transparent;
+}
+.slider input[type="range"]::-moz-range-track {
+  height: 38px;
+  background: transparent;
+}
+
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--grey);
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--grey);
+}
+
+/* valore numerico sotto lo slider */
+.control > .value {
+  display: block;
+  width: 304px;
+  margin-top: 14px;
+  text-align: right;
+}
+
+/* Mappa gradiente */
+.control--gradient {
+  margin-top: 54px;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 304px;
+  height: 50px;
+  margin-top: 20px;
+}
+
+.control--gradient h2 + .stop {
+  margin-top: 15px;
+}
+
+.swatch {
+  display: block;
+  width: 114px;
+  height: 50px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.swatch--dark  { background: #333333; }
+.swatch--light { background: #ffffff; }
+
+/* Scarica immagine */
+.download {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 304px;
+  height: 58px;
+  margin-top: clamp(24px, 22.3dvh, 201px);
+  padding: 0 0 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 24px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.download__icon {
+  flex: none;
+}
+
+.download span {
+  flex: 1;
+  margin-left: 18px;
+  text-align: center;
+}
+
+.download:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--grey);
+}
+
+.download:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.download:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ---------- Area foto ---------- */
+.viewer {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--dark);
+  touch-action: none;
+}
+
+.viewer.is-over {
+  outline: 2px dashed var(--grey);
+  outline-offset: -12px;
+}
+
+/* La foto: posizionata e scalata via JavaScript */
+.viewer canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+  transform-origin: center;
+  user-select: none;
+}
+
+.viewer.has-image canvas {
+  display: block;
+  cursor: grab;
+}
+
+.viewer.is-panning canvas {
+  cursor: grabbing;
+}
+
+.viewer canvas.is-pixelated {
+  image-rendering: pixelated;
+}
+
+/* Caricamento foto: solo senza sorgente */
+.dropzone {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  width: min(629px, 70dvh, calc(100% - 48px));
+  aspect-ratio: 1 / 1;
+  background: var(--grey);
+  text-align: center;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.viewer.has-image .dropzone {
+  display: none;
+}
+
+.viewer.is-over .dropzone {
+  outline: 2px dashed var(--ink);
+  outline-offset: 6px;
+}
+
+.dropzone__hint,
+.dropzone__status {
+  margin: 0;
+  font-size: 29px;
+  pointer-events: none;
+}
+
+.dropzone__hint {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.dropzone__status {
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+
+/* icona + disegnata in CSS, linee sottili */
+.plus {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.plus::before {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  transform: translateY(-50%);
+}
+.plus::after {
+  top: 0;
+  left: 50%;
+  width: 1.5px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.plus:hover {
+  transform: scale(1.12);
+}
+.plus:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* Icona x: rimuove la foto */
+.close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--grey);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+/* Zoom */
+.zoom {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: none;
+  gap: 24px;
+  height: 70px;
+  padding: 14px 22px;
+  border-radius: 10px;
+  background: var(--grey);
+  color: var(--ink);
+}
+
+.viewer.has-image .close { display: flex; }
+.viewer.has-image .zoom  { display: flex; }
+
+.zoom__btn {
+  display: block;
+  width: 43px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.zoom__btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.close:hover,
+.zoom__btn:hover:not(:disabled) {
+  color: var(--ink);
+}
+.close:hover {
+  background: var(--paper);
+}
+.zoom__btn:hover:not(:disabled) svg {
+  transform: scale(1.08);
+}
+.zoom__btn svg {
+  transition: transform 0.15s;
+}
+
+.close:focus-visible,
+.zoom__btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plus,
+  .close,
+  .download,
+  .zoom__btn svg {
+    transition: none;
+  }
+}
+
+/* ---------- Tablet / mobile: le due aree si impilano ---------- */
+@media (max-width: 900px) {
+  body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 75dvh;
+    height: auto;
+    overflow: auto;
+  }
+
+  .sidebar {
+    padding: 32px 24px;
+    overflow: visible;
+  }
+
+  .control--gradient {
+    margin-top: 40px;
+  }
+
+  .download {
+    margin-top: 40px;
+  }
+
+  .dropzone__hint,
+  .dropzone__status {
+    font-size: 22px;
+  }
+}

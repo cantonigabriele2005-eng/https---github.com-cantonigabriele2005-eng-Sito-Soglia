@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Effetto soglia e mappa gradiente</title>
+
+  <!-- Font Switzer (Fontshare), lo stesso del file Figma -->
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@100,200,300,400,500&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Area modifica effetti -->
+  <aside class="sidebar">
+
+    <section class="control">
+      <h2>Effetto soglia</h2>
+
+      <div class="slider">
+        <input
+          id="threshold"
+          type="range"
+          min="0"
+          max="255"
+          step="1"
+          value="128"
+          aria-label="Livello di soglia">
+      </div>
+      <output id="threshold-value" for="threshold" class="value">128</output>
+    </section>
+
+    <section class="control control--gradient">
+      <h2>Mappa gradiente</h2>
+
+      <!-- Colori fissi, non modificabili -->
+      <div class="stop">
+        <span class="swatch swatch--dark" role="img" aria-label="Colore scuro #333333"></span>
+        <span class="value">#333333</span>
+      </div>
+
+      <div class="stop">
+        <span class="swatch swatch--light" role="img" aria-label="Colore chiaro #FFFFFF"></span>
+        <span class="value">#FFFFFF</span>
+      </div>
+    </section>
+
+    <button class="download" id="download-button" type="button" disabled>
+      <svg class="download__icon" viewBox="0 0 22 22" width="22" height="22" fill="none"
+           stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 2v12M5.5 8.5 11 14l5.5-5.5"/>
+        <path d="M1.5 15v3.5a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V15"/>
+      </svg>
+      <span>Scarica immagine</span>
+    </button>
+
+  </aside>
+
+  <!-- Area foto -->
+  <main class="viewer" id="viewer">
+
+    <canvas id="preview" aria-label="Anteprima dell'immagine elaborata"></canvas>
+
+    <!-- Caricamento foto: visibile solo senza sorgente -->
+    <div class="dropzone" id="dropzone">
+      <p class="dropzone__hint">Rilascia la tua immagine qua</p>
+      <button class="plus" id="add-button" type="button" aria-label="Aggiungi un file dal computer"></button>
+      <p class="dropzone__status">Ancora nessuna sorgente</p>
+    </div>
+
+    <!-- Rimuovi foto -->
+    <button class="close" id="close-button" type="button" aria-label="Rimuovi l'immagine">
+      <svg viewBox="0 0 38 38" width="38" height="38" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 2l34 34M36 2 2 36"/>
+      </svg>
+    </button>
+
+    <!-- Zoom -->
+    <div class="zoom">
+      <button class="zoom__btn" id="zoom-out" type="button" aria-label="Riduci zoom">
+        <svg viewBox="0 0 43 42" width="43" height="42" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="19" cy="19" r="17"/>
+          <path d="M31.5 31.5 41 41M11 19h16"/>
+        </svg>
+      </button>
+      <button class="zoom__btn" id="zoom-in" type="button" aria-label="Aumenta zoom">
+        <svg viewBox="0 0 43 42" width="43" height="42" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="19" cy="19" r="17"/>
+          <path d="M31.5 31.5 41 41M11 19h16M19 11v16"/>
+        </svg>
+      </button>
+    </div>
+
+    <input id="file-input" type="file" accept="image/*" hidden>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
