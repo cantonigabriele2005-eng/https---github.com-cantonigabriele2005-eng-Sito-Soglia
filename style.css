@@ -5,9 +5,16 @@
   --ink: #000;
   --ink-soft: #333;
   --paper: #fff;
+  --orange: #ff5b00;
 
   --sidebar-width: 414px;
   --font: "Switzer", "Helvetica Neue", Arial, sans-serif;
+
+  /* misure di swatch e slider (cambiano su telefono) */
+  --bw: 2px;
+  --swatch-w: 114px;
+  --swatch-h: 50px;
+  --value-size: 20px;
 }
 
 *,
@@ -34,6 +41,10 @@ body {
   font-weight: 400;
 }
 
+button {
+  font-family: inherit;
+}
+
 /* ---------- Area modifica effetti ---------- */
 .sidebar {
   display: flex;
@@ -44,6 +55,10 @@ body {
   background: var(--grey);
 }
 
+.sheet-handle {
+  display: none;
+}
+
 h2 {
   margin: 0;
   font-size: 24px;
@@ -52,32 +67,36 @@ h2 {
 }
 
 .value {
-  font-size: 20px;
+  font-size: var(--value-size);
   font-weight: 200;
   line-height: 24px;
   letter-spacing: 0.02em;
 }
 
-/* Effetto soglia */
+/* ---------- Slider (soglia e pennello) ---------- */
 .slider {
+  --sw: 304px;
+  --sh: 75px;
+  --knob: 38px;
+  --inset: 44px;
+
   position: relative;
   flex: none;
-  width: 304px;
-  height: 75px;
-  margin-top: 15px;
-  border: 2px solid var(--ink);
-  border-radius: 47px;
+  width: var(--sw);
+  height: var(--sh);
+  border: var(--bw) solid var(--ink);
+  border-radius: calc(var(--sh) / 2);
 }
 
 .slider::before {
   content: "";
   position: absolute;
   top: 50%;
-  left: 44px;
-  width: 212px;
-  height: 2px;
+  right: var(--inset);
+  left: var(--inset);
+  height: var(--bw);
   background: var(--ink);
-  transform: translateY(-1px);
+  transform: translateY(-50%);
 }
 
 .slider:focus-within {
@@ -88,9 +107,9 @@ h2 {
 .slider input[type="range"] {
   position: absolute;
   top: 50%;
-  left: 23px;
-  width: 250px;
-  height: 38px;
+  left: calc(var(--inset) - var(--knob) / 2);
+  width: calc(100% - 2 * var(--inset) + var(--knob));
+  height: var(--knob);
   margin: 0;
   background: transparent;
   transform: translateY(-50%);
@@ -105,85 +124,158 @@ h2 {
 }
 
 .slider input[type="range"]::-webkit-slider-runnable-track {
-  height: 38px;
+  height: var(--knob);
   background: transparent;
 }
 .slider input[type="range"]::-moz-range-track {
-  height: 38px;
+  height: var(--knob);
   background: transparent;
 }
 
 .slider input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 38px;
-  height: 38px;
+  width: var(--knob);
+  height: var(--knob);
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--grey);
 }
 .slider input[type="range"]::-moz-range-thumb {
-  width: 38px;
-  height: 38px;
+  width: var(--knob);
+  height: var(--knob);
   border: 1.5px solid var(--ink);
   border-radius: 50%;
   background: var(--grey);
 }
 
-/* valore numerico sotto lo slider */
-.control > .value {
+.slider--brush {
+  --sw: 176px;
+  --sh: 50px;
+  --knob: 26px;
+  --inset: 28px;
+
+  display: none;
+  grid-area: slider;
+}
+
+body.tool-brush .slider--brush {
+  display: block;
+}
+
+/* Effetto soglia */
+.threshold-row {
+  margin-top: 15px;
+}
+
+.threshold-row .value {
   display: block;
   width: 304px;
   margin-top: 14px;
   text-align: right;
 }
 
-/* Mappa gradiente */
+/* ---------- Riquadri colore ---------- */
+.swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--swatch-w);
+  height: var(--swatch-h);
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  font-size: var(--value-size);
+  font-weight: 200;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.swatch--dark   { background: #333333; color: var(--paper); }
+.swatch--light  { background: #ffffff; color: var(--ink); }
+.swatch--orange { background: var(--orange); color: var(--ink); grid-area: swatch; }
+
 .control--gradient {
   margin-top: 54px;
 }
 
-.stop {
+.swatches {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 304px;
-  height: 50px;
-  margin-top: 20px;
-}
-
-.control--gradient h2 + .stop {
+  gap: 14px;
   margin-top: 15px;
 }
 
-.swatch {
-  display: block;
-  width: 114px;
-  height: 50px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
+/* ---------- Area arancione ---------- */
+.control--orange {
+  margin-top: 67px;
 }
 
-.swatch--dark  { background: #333333; }
-.swatch--light { background: #ffffff; }
+.orange {
+  display: grid;
+  grid-template-columns: 50px 50px 176px;
+  grid-template-areas:
+    "swatch swatch ."
+    "pen    brush  slider";
+  gap: 13px 14px;
+  margin-top: 15px;
+}
 
-/* Scarica immagine */
+.tool {
+  position: relative;
+  display: block;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  background: var(--grey);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+/* il disegno occupa tutto il riquadro, bordo compreso, come nel Figma */
+.tool svg {
+  position: absolute;
+  inset: calc(-1 * var(--bw));
+  display: block;
+  width: calc(100% + 2 * var(--bw));
+  height: calc(100% + 2 * var(--bw));
+}
+
+.tool--pen   { grid-area: pen; }
+.tool--brush { grid-area: brush; }
+
+/* acceso quando selezionato */
+.tool.is-active {
+  background: var(--orange);
+}
+
+.tool:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Scarica immagine ---------- */
 .download {
-  display: flex;
+  display: none; /* compare solo dopo aver inserito un'immagine */
   flex: none;
   align-items: center;
-  width: 304px;
+  width: 302px;
   height: 58px;
-  margin-top: clamp(24px, 22.3dvh, 201px);
+  margin-top: clamp(24px, 19.1dvh, 172px);
+  margin-left: 1px;
   padding: 0 0 0 16px;
   border: 2px solid var(--ink);
   border-radius: 10px;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font);
   font-size: 24px;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
+}
+
+body.has-image .download {
+  display: flex;
 }
 
 .download__icon {
@@ -196,7 +288,7 @@ h2 {
   text-align: center;
 }
 
-.download:hover:not(:disabled) {
+.download:hover {
   background: var(--ink);
   color: var(--grey);
 }
@@ -204,11 +296,6 @@ h2 {
 .download:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
-}
-
-.download:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 /* ---------- Area foto ---------- */
@@ -226,8 +313,8 @@ h2 {
   outline-offset: -12px;
 }
 
-/* La foto: posizionata e scalata via JavaScript */
-.viewer canvas {
+/* La foto: posizione e scala sono impostate da JavaScript */
+.viewer canvas#preview {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -236,18 +323,34 @@ h2 {
   user-select: none;
 }
 
-.viewer.has-image canvas {
+.viewer.animate canvas#preview {
+  transition: top 0.3s ease, width 0.3s ease, height 0.3s ease;
+}
+
+.viewer.has-image canvas#preview {
   display: block;
-  cursor: grab;
 }
 
-.viewer.is-panning canvas {
-  cursor: grabbing;
-}
-
-.viewer canvas.is-pixelated {
+.viewer canvas#preview.is-pixelated {
   image-rendering: pixelated;
 }
+
+/* Livello per anteprima del tracciato e del pennello */
+.viewer canvas#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* cursori */
+.viewer.has-image { cursor: grab; }
+.viewer.has-image[data-tool="pen"]   { cursor: crosshair; }
+.viewer.has-image[data-tool="brush"] { cursor: none; }
+.viewer.has-image.is-space,
+.viewer.has-image.is-panning { cursor: grab; }
+.viewer.has-image.is-panning { cursor: grabbing; }
 
 /* Caricamento foto: solo senza sorgente */
 .dropzone {
@@ -326,119 +429,309 @@ h2 {
   transform: translateX(-50%);
 }
 
-.plus:hover {
-  transform: scale(1.12);
-}
 .plus:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
 
-/* Icona x: rimuove la foto */
-.close {
+/* ---------- Icone sopra la foto (solo con un'immagine) ---------- */
+.close,
+.history,
+.zoom,
+.dl-mobile {
   position: absolute;
+  display: none;
+  background: var(--grey);
+  color: var(--ink);
+}
+
+.viewer-icon-btn,
+.close,
+.history__btn,
+.zoom__btn,
+.dl-mobile {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.close {
   top: 20px;
   right: 20px;
-  display: none;
   align-items: center;
   justify-content: center;
   width: 70px;
   height: 70px;
-  padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: var(--grey);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 0.15s;
+  transition: transform 0.15s;
 }
+.close svg { width: 37px; height: 37px; }
 
-/* Zoom */
-.zoom {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  display: none;
+.history {
+  top: 20px;
+  left: 20px;
   gap: 24px;
   height: 70px;
   padding: 14px 22px;
   border-radius: 10px;
-  background: var(--grey);
-  color: var(--ink);
 }
 
-.viewer.has-image .close { display: flex; }
-.viewer.has-image .zoom  { display: flex; }
+.zoom {
+  right: 20px;
+  bottom: 20px;
+  gap: 24px;
+  height: 70px;
+  padding: 14px 22px;
+  border-radius: 10px;
+}
 
+.history__btn,
 .zoom__btn {
   display: block;
   width: 43px;
   height: 42px;
-  padding: 0;
-  border: 0;
   background: transparent;
   color: inherit;
-  cursor: pointer;
 }
 
-.zoom__btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.close:hover,
-.zoom__btn:hover:not(:disabled) {
-  color: var(--ink);
-}
-.close:hover {
-  background: var(--paper);
-}
-.zoom__btn:hover:not(:disabled) svg {
-  transform: scale(1.08);
-}
+.history__btn svg,
 .zoom__btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+/* non disponibile: più grigio */
+.history__btn:disabled,
+.zoom__btn:disabled {
+  cursor: default;
+}
+.history__btn:disabled svg,
+.zoom__btn:disabled svg {
+  opacity: 0.3;
+}
+
+.viewer.has-image .close   { display: flex; }
+.viewer.has-image .history { display: flex; }
+.viewer.has-image .zoom    { display: flex; }
+
+.dl-mobile {
+  top: 9px;
+  left: 9px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   transition: transform 0.15s;
 }
+.dl-mobile svg { width: 19px; height: 19px; }
 
 .close:focus-visible,
-.zoom__btn:focus-visible {
+.history__btn:focus-visible,
+.zoom__btn:focus-visible,
+.dl-mobile:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .plus,
-  .close,
-  .download,
-  .zoom__btn svg {
-    transition: none;
+/* ingrandimento al passaggio del mouse (solo dove esiste l'hover) */
+@media (hover: hover) {
+  .tool:hover,
+  .plus:hover,
+  .close:hover,
+  .dl-mobile:hover {
+    transform: scale(1.1);
+  }
+  .history__btn:hover:not(:disabled) svg,
+  .zoom__btn:hover:not(:disabled) svg {
+    transform: scale(1.1);
   }
 }
 
-/* ---------- Tablet / mobile: le due aree si impilano ---------- */
-@media (max-width: 900px) {
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* =====================================================
+   TELEFONO (frame Mobile 390 x 844)
+   ===================================================== */
+@media (max-width: 700px) {
+  :root {
+    --bw: 1px;
+    --swatch-w: 86.9px;
+    --swatch-h: 36.9px;
+    --value-size: 15px;
+  }
+
   body {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 75dvh;
-    height: auto;
-    overflow: auto;
+    display: block;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* la foto occupa tutto lo schermo, il pannello è sopra */
+  .viewer {
+    position: fixed;
+    inset: 0;
   }
 
   .sidebar {
-    padding: 32px 24px;
-    overflow: visible;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    height: 348px;
+    padding: 39px 28px 20px 28px;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+    transition: transform 0.3s ease;
   }
 
-  .control--gradient {
-    margin-top: 40px;
+  .sidebar.is-collapsed {
+    transform: translateY(calc(100% - 36px));
+  }
+
+  /* barra per nascondere / mostrare il pannello */
+  .sheet-handle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: block;
+    width: 180px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform: translateX(-50%);
+    touch-action: none;
+  }
+  .sheet-handle::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 26px;
+    width: 127px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  h2 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .slider--threshold {
+    --sw: 231.7px;
+    --sh: 55.4px;
+    --knob: 29px;
+    --inset: 34px;
+  }
+
+  .slider--brush {
+    --sw: 139px;
+    --sh: 37px;
+    --knob: 19px;
+    --inset: 22px;
+  }
+
+  /* slider soglia e valore sulla stessa riga */
+  .threshold-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 9px;
+    padding-left: 1.5px;
+  }
+  .threshold-row .value {
+    width: auto;
+    margin-top: 0;
+    line-height: 19px;
+  }
+
+  .control--gradient { margin-top: 28px; }
+  .control--orange   { margin-top: 32px; }
+
+  .swatches {
+    gap: 11px;
+    margin-top: 9px;
+    padding-left: 1px;
+  }
+
+  .orange {
+    grid-template-columns: 86.9px 37px 37px 139px;
+    grid-template-areas: "swatch pen brush slider";
+    gap: 11px;
+    margin-top: 9px;
+    padding-left: 1px;
+  }
+
+  .tool {
+    width: 37px;
+    height: 37px;
   }
 
   .download {
-    margin-top: 40px;
+    display: none !important;
   }
 
+  /* icone sopra la foto */
+  .close {
+    top: 8px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+  }
+  .close svg { width: 21px; height: 21px; }
+
+  .history {
+    top: auto;
+    bottom: calc(348px + 16px);
+    left: 13px;
+    gap: 14px;
+    width: 82px;
+    height: 41px;
+    padding: 8px 13px;
+    transition: bottom 0.3s ease;
+  }
+  body.sheet-collapsed .history {
+    bottom: calc(36px + 16px);
+  }
+  .history__btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .zoom {
+    display: none !important;
+  }
+
+  .viewer.has-image .dl-mobile {
+    display: flex;
+  }
+
+  /* riquadro di caricamento centrato nello spazio sopra il pannello */
+  .dropzone {
+    top: calc(50% - 165px);
+    gap: 18px;
+    width: min(249px, calc(100% - 48px));
+    transition: top 0.3s ease;
+  }
+  body.sheet-collapsed .dropzone {
+    top: calc(50% - 9px);
+  }
   .dropzone__hint,
   .dropzone__status {
-    font-size: 22px;
+    max-width: 193px;
+    font-size: 20px;
+  }
+  .plus {
+    width: 46px;
+    height: 46px;
   }
 }
